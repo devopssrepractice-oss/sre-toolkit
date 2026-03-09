@@ -1,0 +1,10 @@
+.git
+dist
+bin
+*.md
+LICENSE
+Makefile
+mkdocs.yml
+docs
+.github
+.goreleaser.yml

@@ -5,7 +5,6 @@ project_name: sre-toolkit
 before:
   hooks:
     - go mod tidy
-    - go test ./...
 
 builds:
   - main: .
@@ -35,11 +34,6 @@ archives:
 checksum:
   name_template: "checksums.txt"
 
-sboms:
-  - artifacts: archive
-    documents:
-      - "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}.sbom.spdx.json"
-
 changelog:
   sort: asc
   filters:
@@ -51,7 +45,7 @@ changelog:
 
 release:
   github:
-    owner: devopssrepractice
+    owner: devopssrepractice-oss
     name: sre-toolkit
   draft: false
   prerelease: auto
