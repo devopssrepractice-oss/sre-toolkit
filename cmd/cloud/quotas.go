@@ -7,15 +7,19 @@ import (
 	"strings"
 
 	"github.com/devopssrepractice/sre-toolkit/internal/cli"
+	"github.com/devopssrepractice/sre-toolkit/internal/cloud"
 	awscloud "github.com/devopssrepractice/sre-toolkit/internal/cloud/aws"
+	"github.com/devopssrepractice/sre-toolkit/internal/config"
 	"github.com/devopssrepractice/sre-toolkit/internal/integrations/slack"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/devopssrepractice/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
 
 var (
+	quotasProvider   string
 	quotasRegion     string
 	quotasProfile    string
 	quotasService    string
@@ -27,33 +31,38 @@ var (
 
 var quotasCmd = &cobra.Command{
 	Use:   "quotas",
-	Short: "Check AWS service quota usage and limits",
-	Long: `Query AWS Service Quotas API to show current limits for key services.
+	Short: "Check cloud service quota usage and limits",
+	Long: `Query cloud provider APIs to show current resource limits and usage.
 
-Checks the top 10 AWS services (EC2, VPC, ELB, EBS, Lambda, RDS, S3, IAM,
-Auto Scaling, CloudWatch) and their most important quotas. Use --service to
-filter to a single service, or --warn to highlight quotas above a usage threshold.`,
-	Example: `  # Check all default service quotas
+Supports AWS (default), Azure, GCP, and Kubernetes. Use --provider to select.
+
+For AWS: checks the top 10 services (EC2, VPC, ELB, EBS, Lambda, RDS, S3, IAM,
+Auto Scaling, CloudWatch). Use --service to filter, or --warn for threshold alerts.
+
+For Azure/GCP: uses official SDKs with default credential chains.
+For Kubernetes: uses kubectl to query ResourceQuotas.`,
+	Example: `  # Check AWS quotas (default)
   sre-toolkit cloud quotas
+
+  # Check Azure quotas
+  sre-toolkit cloud quotas --provider azure
+
+  # Check GCP quotas
+  sre-toolkit cloud quotas --provider gcp
+
+  # Check Kubernetes resource quotas
+  sre-toolkit cloud quotas --provider kubernetes
 
   # Check quotas in a specific region
   sre-toolkit cloud quotas --region us-west-2
 
-  # Check only EC2 quotas
-  sre-toolkit cloud quotas --service ec2
-
   # Show only quotas above 75% usage
-  sre-toolkit cloud quotas --warn 75
-
-  # List ALL quotas for every default service (not just curated)
-  sre-toolkit cloud quotas --all
-
-  # Use a named AWS profile
-  sre-toolkit cloud quotas --profile production`,
+  sre-toolkit cloud quotas --warn 75`,
 	RunE: runQuotas,
 }
 
 func init() {
+	quotasCmd.Flags().StringVar(&quotasProvider, "provider", "aws", "cloud provider: aws, azure, gcp, kubernetes")
 	quotasCmd.Flags().StringVar(&quotasRegion, "region", "", "AWS region (default: from AWS config)")
 	quotasCmd.Flags().StringVar(&quotasProfile, "profile", "", "AWS named profile")
 	quotasCmd.Flags().StringVar(&quotasService, "service", "", "filter by service code (e.g., ec2, lambda, rds)")
@@ -64,6 +73,15 @@ func init() {
 }
 
 func runQuotas(cmd *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermCloudRead); err != nil {
+		return err
+	}
+
+	// Route non-AWS providers through the generic Provider interface
+	if quotasProvider != "" && quotasProvider != "aws" {
+		return runGenericQuotas(cmd, quotasProvider)
+	}
+
 	ctx := context.Background()
 
 	// Override from config if flags not set
@@ -193,6 +211,86 @@ func commonAWSRegions() []string {
 		"eu-west-1", "eu-west-2", "eu-central-1",
 		"ap-southeast-1", "ap-southeast-2", "ap-northeast-1",
 	}
+}
+
+// runGenericQuotas handles Azure, GCP, and Kubernetes providers via the Provider interface.
+func runGenericQuotas(cmd *cobra.Command, provider string) error {
+	ctx := context.Background()
+
+	cfg := config.CloudConfig{
+		Azure: config.AzureConfig{
+			SubscriptionID: viper.GetString("cloud.azure.subscription_id"),
+			TenantID:       viper.GetString("cloud.azure.tenant_id"),
+		},
+		GCP: config.GCPConfig{
+			Project: viper.GetString("cloud.gcp.project"),
+			Region:  viper.GetString("cloud.gcp.region"),
+		},
+		Kubernetes: config.KubernetesConfig{
+			Kubeconfig: viper.GetString("cloud.kubernetes.kubeconfig"),
+			Context:    viper.GetString("cloud.kubernetes.context"),
+		},
+	}
+
+	p, err := cloud.NewProvider(ctx, provider, cfg)
+	if err != nil {
+		return fmt.Errorf("initializing %s provider: %w", provider, err)
+	}
+
+	providerLabel := strings.ToUpper(provider)
+	fmt.Println(tui.SectionHeader("☁️", providerLabel+" Resource Quotas"))
+
+	var results []cloud.QuotaResult
+	if quotasService != "" {
+		results, err = p.CheckService(ctx, quotasService)
+	} else {
+		results, err = p.CheckQuotas(ctx)
+	}
+	if err != nil {
+		return fmt.Errorf("%s quota check: %w", provider, err)
+	}
+
+	// Filter by warning threshold
+	if quotasWarn > 0 {
+		var filtered []cloud.QuotaResult
+		for _, r := range results {
+			if r.UsagePct >= quotasWarn {
+				filtered = append(filtered, r)
+			}
+		}
+		results = filtered
+	}
+
+	if len(results) == 0 {
+		fmt.Println(tui.StatusMuted.Render("  No quotas found matching criteria."))
+		return nil
+	}
+
+	formatter := output.NewFormatter(cli.GetOutputFormat())
+	td := &output.TableData{
+		Headers: []string{"SERVICE", "QUOTA", "LIMIT", "USED", "USAGE %", "REGION"},
+	}
+	for _, r := range results {
+		usageFmt := "N/A"
+		if r.UsagePct >= 0 {
+			usageFmt = fmt.Sprintf("%.1f%%", r.UsagePct)
+		}
+		td.Rows = append(td.Rows, []string{
+			r.Service,
+			r.QuotaName,
+			fmt.Sprintf("%.0f", r.Value),
+			fmt.Sprintf("%.0f", r.Usage),
+			usageFmt,
+			r.Region,
+		})
+	}
+
+	if err := formatter.Format(os.Stdout, td); err != nil {
+		return err
+	}
+
+	fmt.Print(tui.BrandingFooter())
+	return nil
 }
 
 func notifyQuotaBreaches(results []awscloud.QuotaResult) {

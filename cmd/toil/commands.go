@@ -46,6 +46,10 @@ func init() {
 }
 
 func runLog(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermToilWrite); err != nil {
+		return err
+	}
+
 	// Security: validate description length
 	if err := models.ValidateStringLength("description", logDescription, models.MaxDescriptionLength); err != nil {
 		return err
@@ -112,6 +116,10 @@ func init() {
 }
 
 func runReport(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermToilRead); err != nil {
+		return err
+	}
+
 	tracker, err := getTracker()
 	if err != nil {
 		return err
@@ -193,6 +201,10 @@ var analyzeCmd = &cobra.Command{
 }
 
 func runAnalyze(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermToilRead); err != nil {
+		return err
+	}
+
 	tracker, err := getTracker()
 	if err != nil {
 		return err

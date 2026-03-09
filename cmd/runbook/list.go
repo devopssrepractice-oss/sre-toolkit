@@ -7,6 +7,7 @@ import (
 	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	rbEngine "github.com/devopssrepractice/sre-toolkit/internal/runbook"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/devopssrepractice/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -21,6 +22,10 @@ var listCmd = &cobra.Command{
 }
 
 func runList(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermRunbookRead); err != nil {
+		return err
+	}
+
 	defsDir := viper.GetString("runbook.definitions_dir")
 	if defsDir == "" {
 		defsDir = "./runbooks"

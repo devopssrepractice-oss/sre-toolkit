@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	sloCalc "github.com/devopssrepractice/sre-toolkit/internal/slo"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
 	"github.com/devopssrepractice/sre-toolkit/pkg/models"
@@ -35,6 +36,10 @@ func init() {
 }
 
 func runGenerateRules(cmd *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermSLOWrite); err != nil {
+		return err
+	}
+
 	sloDir := viper.GetString("slo.definitions_dir")
 	if sloDir == "" {
 		sloDir = "slos"

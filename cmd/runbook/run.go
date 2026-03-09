@@ -8,7 +8,9 @@ import (
 	"strings"
 
 	"github.com/devopssrepractice/sre-toolkit/internal/audit"
+	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	rbEngine "github.com/devopssrepractice/sre-toolkit/internal/runbook"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -42,6 +44,10 @@ func init() {
 }
 
 func runRunbook(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermRunbookExecute); err != nil {
+		return err
+	}
+
 	name := args[0]
 
 	// Security: validate runbook name to prevent path traversal.

@@ -2,11 +2,10 @@ package gcp
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
-	"time"
+
+	compute "google.golang.org/api/compute/v1"
+	"google.golang.org/api/option"
 )
 
 // QuotaResult holds GCP-specific quota information.
@@ -42,15 +41,15 @@ func DefaultServices() []ServiceDef {
 
 // Client provides methods to check GCP resource quotas.
 type Client struct {
-	project    string
-	region     string
-	httpClient *http.Client
+	project string
+	region  string
+	service *compute.Service
 }
 
 // NewClient creates a new GCP quota client.
-// Authentication should be configured via ADC (GOOGLE_APPLICATION_CREDENTIALS)
-// or gcloud auth application-default login.
-func NewClient(project, region string) (*Client, error) {
+// Authentication uses Application Default Credentials (ADC) which supports
+// GOOGLE_APPLICATION_CREDENTIALS, gcloud auth, and GCE metadata service.
+func NewClient(project, region string, opts ...option.ClientOption) (*Client, error) {
 	if project == "" {
 		return nil, fmt.Errorf("GCP project ID is required")
 	}
@@ -58,12 +57,15 @@ func NewClient(project, region string) (*Client, error) {
 		region = "us-central1"
 	}
 
+	svc, err := compute.NewService(context.Background(), opts...)
+	if err != nil {
+		return nil, fmt.Errorf("gcp compute service: %w", err)
+	}
+
 	return &Client{
 		project: project,
 		region:  region,
-		httpClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
+		service: svc,
 	}, nil
 }
 
@@ -82,44 +84,14 @@ func (c *Client) CheckService(ctx context.Context, service string) ([]QuotaResul
 	}
 }
 
-type gcpRegionResponse struct {
-	Quotas []gcpQuota `json:"quotas"`
-}
-
-type gcpQuota struct {
-	Metric string  `json:"metric"`
-	Limit  float64 `json:"limit"`
-	Usage  float64 `json:"usage"`
-}
-
 func (c *Client) getComputeQuotas(ctx context.Context, region string) ([]QuotaResult, error) {
-	url := fmt.Sprintf(
-		"https://compute.googleapis.com/compute/v1/projects/%s/regions/%s",
-		c.project, region,
-	)
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	regionInfo, err := c.service.Regions.Get(c.project, region).Context(ctx).Do()
 	if err != nil {
-		return nil, err
-	}
-
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("GCP API request failed: %w", err)
-	}
-	defer func() { _, _ = io.Copy(io.Discard, resp.Body); resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GCP API returned status %d", resp.StatusCode)
-	}
-
-	var regionResp gcpRegionResponse
-	if err := json.NewDecoder(resp.Body).Decode(&regionResp); err != nil {
-		return nil, fmt.Errorf("decoding GCP response: %w", err)
+		return nil, fmt.Errorf("GCP regions.get failed: %w", err)
 	}
 
 	var results []QuotaResult
-	for _, q := range regionResp.Quotas {
+	for _, q := range regionInfo.Quotas {
 		pct := float64(-1)
 		if q.Limit > 0 {
 			pct = (q.Usage / q.Limit) * 100

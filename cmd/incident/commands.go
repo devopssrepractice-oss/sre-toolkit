@@ -21,6 +21,9 @@ import (
 	"github.com/spf13/viper"
 )
 
+// compile-time check that models permissions are used
+var _ = models.PermIncidentCreate
+
 var (
 	createTitle       string
 	createDescription string
@@ -45,6 +48,10 @@ func init() {
 }
 
 func runCreate(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentCreate); err != nil {
+		return err
+	}
+
 	// Security: validate input lengths
 	if err := models.ValidateStringLength("title", createTitle, models.MaxTitleLength); err != nil {
 		return err
@@ -136,6 +143,10 @@ func init() {
 }
 
 func runUpdate(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentUpdate); err != nil {
+		return err
+	}
+
 	// Security: validate note length
 	if err := models.ValidateStringLength("note", updateNote, models.MaxNoteLength); err != nil {
 		return err
@@ -200,6 +211,10 @@ func init() {
 }
 
 func runResolve(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentResolve); err != nil {
+		return err
+	}
+
 	store, err := getStore()
 	if err != nil {
 		return err
@@ -254,6 +269,10 @@ func init() {
 }
 
 func runListIncidents(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentView); err != nil {
+		return err
+	}
+
 	store, err := getStore()
 	if err != nil {
 		return err
@@ -306,6 +325,10 @@ var timelineCmd = &cobra.Command{
 }
 
 func runTimeline(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentView); err != nil {
+		return err
+	}
+
 	store, err := getStore()
 	if err != nil {
 		return err
@@ -349,6 +372,10 @@ var postmortemCmd = &cobra.Command{
 }
 
 func runPostmortem(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentView); err != nil {
+		return err
+	}
+
 	store, err := getStore()
 	if err != nil {
 		return err

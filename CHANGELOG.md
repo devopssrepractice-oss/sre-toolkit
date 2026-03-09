@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-03-10
+
+### Added
+
+#### RBAC Enforcement
+- **`RequirePermission()` guard** — Centralized permission check in `internal/cli/flags.go` with actor/enforcer state
+- **`initRBAC()` bootstrap** — Reads `rbac.enabled`, `rbac.roles`, `rbac.assignments` from config on startup; resolves actor from `--actor` flag or `SRE_TOOLKIT_ACTOR` env var
+- **All commands wired** — RBAC checks enforced across 20+ command handlers: incident (create/update/resolve/view/timeline/postmortem/escalate), runbook (run/list/validate), SLO (list/validate/calculate/dashboard/burn-rate/generate-rules), budget (status/report/alert), toil (log/report/analyze), cloud (quotas/services), and config (audit)
+
+#### Multi-Provider Cloud Quotas
+- **`--provider` flag** — `cloud quotas --provider azure|gcp|kubernetes` routes through the unified Provider factory
+- **Generic quota display** — Tabular output with service, quota, limit, used, usage %, and region for all non-AWS providers
+
+### Changed
+
+#### Azure SDK Upgrade
+- **`azidentity.DefaultAzureCredential`** — Replaced raw `http.Client` with official Azure SDK credential chain (supports env vars, managed identity, Azure CLI)
+- **`azcore.TokenCredential`** — Bearer tokens acquired via SDK `GetToken()` with proper ARM scope
+- **Testable client** — Added `newTestClient()` for dependency injection in tests
+
+#### GCP SDK Upgrade
+- **`google.golang.org/api/compute/v1`** — Replaced raw `http.Client` with official Compute Engine typed client
+- **Application Default Credentials** — Authentication via ADC (`GOOGLE_APPLICATION_CREDENTIALS`, gcloud, metadata service)
+- **`option.ClientOption` support** — `NewClient()` accepts variadic options for endpoint/auth override in tests
+
+### Added (Tests)
+- **Notification tests (21)** — `webhook_test.go` (7: HTTPS validation, TLS server, error handling), `dispatcher_test.go` (5: fan-out, partial failure, filtering), `templates_test.go` (9: incident/budget rendering, formatting)
+- **Azure tests (7)** — SDK credential mock, httptest server, quota parsing, API errors, zero-limit edge case
+- **GCP tests (7)** — `option.WithoutAuthentication()` + httptest, quota parsing, unsupported service, zero-limit
+- **Kubernetes tests (8)** — `parseQuantity()` (all K8s suffixes: Ki/Mi/Gi/Ti/k/M/G/m), `parseResourceQuotas()` (multi-namespace JSON), `kubectlArgs()` builder
+
 ## [0.5.1] — 2026-03-09
 
 ### Fixed

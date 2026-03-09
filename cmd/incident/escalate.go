@@ -33,6 +33,10 @@ func init() {
 }
 
 func runEscalate(cmd *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermIncidentUpdate); err != nil {
+		return err
+	}
+
 	store, err := getStore()
 	if err != nil {
 		return err

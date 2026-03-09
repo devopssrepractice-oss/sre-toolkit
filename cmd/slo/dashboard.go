@@ -7,6 +7,7 @@ import (
 	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	sloCalc "github.com/devopssrepractice/sre-toolkit/internal/slo"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -25,6 +26,10 @@ func init() {
 }
 
 func runDashboard(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermSLORead); err != nil {
+		return err
+	}
+
 	defsDir := viper.GetString("slo.definitions_dir")
 	if defsDir == "" {
 		defsDir = "./slos"

@@ -7,6 +7,7 @@ import (
 	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	awscloud "github.com/devopssrepractice/sre-toolkit/internal/cloud/aws"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/devopssrepractice/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 )
@@ -20,6 +21,10 @@ var servicesCmd = &cobra.Command{
 }
 
 func runServices(cmd *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermCloudRead); err != nil {
+		return err
+	}
+
 	fmt.Println(tui.SectionHeader("📋", "Supported AWS Services"))
 
 	services := awscloud.DefaultServices()

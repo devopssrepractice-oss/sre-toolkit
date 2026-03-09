@@ -7,6 +7,10 @@ import (
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
+	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 )
 
 // QuotaResult holds Azure-specific quota information.
@@ -43,27 +47,44 @@ func DefaultServices() []ServiceDef {
 // Client provides methods to check Azure resource quotas.
 type Client struct {
 	subscriptionID string
-	tenantID       string
-	accessToken    string
+	credential     azcore.TokenCredential
 	httpClient     *http.Client
+	baseURL        string // Azure Resource Manager base URL
 }
 
 // NewClient creates a new Azure quota client.
-// It uses the provided subscription and tenant IDs.
-// Authentication should be configured via environment variables
-// (AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID) or managed identity.
+// Authentication uses DefaultAzureCredential which supports environment variables,
+// managed identity, Azure CLI, and other standard credential chains.
 func NewClient(subscriptionID, tenantID string) (*Client, error) {
 	if subscriptionID == "" {
 		return nil, fmt.Errorf("azure subscription ID is required")
 	}
 
+	opts := &azidentity.DefaultAzureCredentialOptions{}
+	if tenantID != "" {
+		opts.TenantID = tenantID
+	}
+	cred, err := azidentity.NewDefaultAzureCredential(opts)
+	if err != nil {
+		return nil, fmt.Errorf("azure authentication: %w", err)
+	}
+
 	return &Client{
 		subscriptionID: subscriptionID,
-		tenantID:       tenantID,
-		httpClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
+		credential:     cred,
+		httpClient:     &http.Client{Timeout: 30 * time.Second},
+		baseURL:        "https://management.azure.com",
 	}, nil
+}
+
+// newTestClient creates a client with injected dependencies for testing.
+func newTestClient(subscriptionID string, cred azcore.TokenCredential, httpClient *http.Client, baseURL string) *Client {
+	return &Client{
+		subscriptionID: subscriptionID,
+		credential:     cred,
+		httpClient:     httpClient,
+		baseURL:        baseURL,
+	}
 }
 
 // CheckQuotas retrieves quota usage for all default Azure services.
@@ -127,16 +148,16 @@ type azureUsageName struct {
 
 func (c *Client) getComputeUsage(ctx context.Context, location string) ([]QuotaResult, error) {
 	url := fmt.Sprintf(
-		"https://management.azure.com/subscriptions/%s/providers/Microsoft.Compute/locations/%s/usages?api-version=2023-09-01",
-		c.subscriptionID, location,
+		"%s/subscriptions/%s/providers/Microsoft.Compute/locations/%s/usages?api-version=2023-09-01",
+		c.baseURL, c.subscriptionID, location,
 	)
 	return c.fetchUsage(ctx, url, "Microsoft.Compute", location)
 }
 
 func (c *Client) getNetworkUsage(ctx context.Context, location string) ([]QuotaResult, error) {
 	url := fmt.Sprintf(
-		"https://management.azure.com/subscriptions/%s/providers/Microsoft.Network/locations/%s/usages?api-version=2023-09-01",
-		c.subscriptionID, location,
+		"%s/subscriptions/%s/providers/Microsoft.Network/locations/%s/usages?api-version=2023-09-01",
+		c.baseURL, c.subscriptionID, location,
 	)
 	return c.fetchUsage(ctx, url, "Microsoft.Network", location)
 }
@@ -147,9 +168,14 @@ func (c *Client) fetchUsage(ctx context.Context, apiURL, service, location strin
 		return nil, err
 	}
 
-	if c.accessToken != "" {
-		req.Header.Set("Authorization", "Bearer "+c.accessToken)
+	// Acquire bearer token from Azure SDK credential chain
+	token, err := c.credential.GetToken(ctx, policy.TokenRequestOptions{
+		Scopes: []string{"https://management.azure.com/.default"},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("azure token acquisition: %w", err)
 	}
+	req.Header.Set("Authorization", "Bearer "+token.Token)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

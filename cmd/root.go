@@ -11,7 +11,9 @@ import (
 	"github.com/devopssrepractice/sre-toolkit/cmd/slo"
 	"github.com/devopssrepractice/sre-toolkit/cmd/toil"
 	"github.com/devopssrepractice/sre-toolkit/internal/cli"
+	"github.com/devopssrepractice/sre-toolkit/internal/rbac"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -99,4 +101,44 @@ func initConfig() {
 	cli.SetVerbose(verbose)
 	cli.SetLogFormat(logFormat)
 	tui.SetVerbose(verbose)
+
+	// Initialize RBAC enforcer
+	initRBAC()
+}
+
+func initRBAC() {
+	rbacEnabled := viper.GetBool("rbac.enabled")
+
+	// Convert config roles to model roles
+	var configRoles []models.Role
+	var rawRoles []struct {
+		Name        string   `mapstructure:"name"`
+		Permissions []string `mapstructure:"permissions"`
+	}
+	if err := viper.UnmarshalKey("rbac.roles", &rawRoles); err == nil {
+		for _, r := range rawRoles {
+			configRoles = append(configRoles, models.Role{Name: r.Name, Permissions: r.Permissions})
+		}
+	}
+
+	enforcer := rbac.NewEnforcer(rbacEnabled, configRoles)
+
+	// Load actor-role assignments from config
+	assignments := viper.GetStringMapString("rbac.assignments")
+	for actorName, roleName := range assignments {
+		if err := enforcer.AssignRole(actorName, roleName); err != nil {
+			if verbose {
+				tui.Logger.Warn("RBAC assignment failed", "actor", actorName, "role", roleName, "err", err)
+			}
+		}
+	}
+
+	// Resolve actor: flag > env var
+	actorIdentity := actor
+	if actorIdentity == "" {
+		actorIdentity = os.Getenv("SRE_TOOLKIT_ACTOR")
+	}
+
+	cli.SetEnforcer(enforcer)
+	cli.SetActor(actorIdentity)
 }

@@ -37,6 +37,9 @@ func init() {
 }
 
 func runBurnRate(c *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermSLORead); err != nil {
+		return err
+	}
 	defsDir := viper.GetString("slo.definitions_dir")
 	if defsDir == "" {
 		defsDir = "./slos"

@@ -5,8 +5,10 @@ import (
 	"os"
 	"strings"
 
+	"github.com/devopssrepractice/sre-toolkit/internal/cli"
 	"github.com/devopssrepractice/sre-toolkit/internal/config"
 	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice/sre-toolkit/pkg/models"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -34,6 +36,10 @@ func init() {
 }
 
 func runConfigAudit(cmd *cobra.Command, args []string) error {
+	if err := cli.RequirePermission(models.PermConfigWrite); err != nil {
+		return err
+	}
+
 	var warnings []string
 	var passed []string
 
