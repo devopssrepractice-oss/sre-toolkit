@@ -568,7 +568,7 @@ jobs:
    - `--read-only` (read-only filesystem)
    - `--memory 256m` (memory limit)
    - `--cpus 0.5` (CPU limit)
-3. **Least privilege**: AWS IAM roles should only include the permissions listed in the [Troubleshooting guide](troubleshooting.md).
+3. **Least privilege**: AWS IAM roles should only include the permissions listed in the [Troubleshooting guide](../troubleshooting.md).
 4. **Audit logging**: All critical operations (incident create/resolve, runbook execute, escalation) are logged to `~/.sre-toolkit/data/audit.log` with structured JSON entries.
 5. **Structured logging**: Use `--log-format json` in production for log aggregation (ELK, Loki, Datadog).
 6. **RBAC**: PagerDuty API tokens should use the minimum required permissions (read-only for on-call, service-scoped for events).

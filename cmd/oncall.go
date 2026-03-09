@@ -183,7 +183,7 @@ func loadOnCallSchedules() ([]OnCallSchedule, error) {
 	}
 
 	schedulePath := filepath.Join(home, ".sre-toolkit", "oncall.json")
-	data, err := os.ReadFile(schedulePath)
+	data, err := os.ReadFile(schedulePath) // #nosec G304 -- fixed path under user home directory
 	if err != nil {
 		return nil, nil // no file is fine
 	}

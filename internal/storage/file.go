@@ -62,7 +62,7 @@ func (s *FileStore) Load(collection, key string) ([]byte, error) {
 		return nil, err
 	}
 	file := filepath.Join(s.basePath, col, sanitizeKey(key)+".json")
-	data, err := os.ReadFile(file)
+	data, err := os.ReadFile(file) // #nosec G304 -- path built from sanitized collection and key
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, fmt.Errorf("not found: %s/%s", collection, key)

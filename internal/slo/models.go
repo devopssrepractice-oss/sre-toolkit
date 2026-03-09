@@ -43,7 +43,7 @@ func LoadDefinitions(dir string) ([]models.SLODefinition, error) {
 }
 
 func loadDefinitionsFile(path string) ([]models.SLODefinition, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) // #nosec G304 -- path from config-defined SLO definitions directory
 	if err != nil {
 		return nil, err
 	}

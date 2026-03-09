@@ -151,7 +151,7 @@ func countIncidents(dir string) (total, open, resolved int) {
 			continue
 		}
 		total++
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := os.ReadFile(filepath.Join(dir, e.Name())) // #nosec G304 -- reading from internal data directory
 		if err != nil {
 			continue
 		}
@@ -209,7 +209,7 @@ func countAuditLines(dir string) int {
 		if e.IsDir() {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		data, err := os.ReadFile(filepath.Join(dir, e.Name())) // #nosec G304 -- reading from internal data directory
 		if err != nil {
 			continue
 		}
@@ -233,7 +233,7 @@ func countAuditAction(dir, action string) int {
 		if e.IsDir() {
 			continue
 		}
-		f, err := os.Open(filepath.Join(dir, e.Name()))
+		f, err := os.Open(filepath.Join(dir, e.Name())) // #nosec G304 -- reading from internal data directory
 		if err != nil {
 			continue
 		}
@@ -243,7 +243,7 @@ func countAuditAction(dir, action string) int {
 				count++
 			}
 		}
-		f.Close()
+		_ = f.Close()
 	}
 	return count
 }

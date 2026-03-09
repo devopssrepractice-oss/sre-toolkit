@@ -64,7 +64,7 @@ func (e *Engine) SetParams(params map[string]string) {
 
 // LoadRunbook reads and parses a runbook YAML file.
 func LoadRunbook(path string) (*models.Runbook, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) // #nosec G304 -- path from config-defined runbook directory
 	if err != nil {
 		return nil, fmt.Errorf("reading runbook: %w", err)
 	}
@@ -78,8 +78,9 @@ func LoadRunbook(path string) (*models.Runbook, error) {
 }
 
 // ListRunbooks discovers available runbooks in a directory.
+// dir is sourced from validated config (runbook.definitions_dir), not user input.
 func ListRunbooks(dir string) ([]models.Runbook, error) {
-	entries, err := os.ReadDir(dir)
+	entries, err := os.ReadDir(dir) // #nosec G304 -- path from config, not user input
 	if err != nil {
 		if os.IsNotExist(err) {
 			return nil, nil
@@ -332,7 +333,7 @@ func (e *Engine) executeShell(ctx context.Context, step models.RunbookStep) mode
 
 	// Security: pass parameters as environment variables in addition to
 	// template expansion, so runbooks can use $PARAM_name safely.
-	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	cmd := exec.CommandContext(ctx, "sh", "-c", command) // #nosec G204 -- runbook execution requires --allow-shell flag
 	cmd.Env = os.Environ()
 	for k, v := range e.params {
 		cmd.Env = append(cmd.Env, fmt.Sprintf("PARAM_%s=%s", strings.ToUpper(k), v))
@@ -611,7 +612,7 @@ func (e *Engine) executeK8s(ctx context.Context, step models.RunbookStep) models
 	// Security: execute kubectl directly instead of via sh -c to prevent shell injection.
 	// Split the command into args and execute kubectl binary directly.
 	args := strings.Fields(trimmed)
-	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
+	cmd := exec.CommandContext(ctx, args[0], args[1:]...) // #nosec G204 -- args validated above, shell operators rejected
 	cmd.Env = os.Environ()
 	for k, v := range e.params {
 		cmd.Env = append(cmd.Env, fmt.Sprintf("PARAM_%s=%s", strings.ToUpper(k), v))

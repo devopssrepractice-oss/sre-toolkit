@@ -29,7 +29,7 @@ notification. P1/P2 incidents are escalated as critical/error severity.`,
 
 func init() {
 	escalateCmd.Flags().StringVar(&escalateID, "id", "", "incident ID to escalate (required)")
-	escalateCmd.MarkFlagRequired("id")
+	_ = escalateCmd.MarkFlagRequired("id")
 }
 
 func runEscalate(cmd *cobra.Command, args []string) error {
