@@ -1,0 +1,11 @@
+# Example SLO definition
+# See: https://github.com/devopssrepractice/sre-toolkit/docs/slo-calculator.md
+slos:
+  - name: api-availability
+    service: api-gateway
+    sli:
+      type: availability
+      good_query: "sum(rate(http_requests_total{status!~'5..'}[5m]))"
+      total_query: "sum(rate(http_requests_total[5m]))"
+    target: 99.9
+    window: 30d

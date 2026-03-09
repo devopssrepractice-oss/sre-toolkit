@@ -1,0 +1,29 @@
+name: restart-service
+description: Restart a Kubernetes deployment with health verification
+params:
+  - name: namespace
+    default: default
+  - name: deployment
+    required: true
+
+steps:
+  - name: Verify deployment exists
+    type: shell
+    command: kubectl get deployment {{ .deployment }} -n {{ .namespace }}
+
+  - name: Approve restart
+    type: manual
+    message: "About to restart {{ .deployment }} in {{ .namespace }}. Continue?"
+
+  - name: Restart deployment
+    type: shell
+    command: kubectl rollout restart deployment/{{ .deployment }} -n {{ .namespace }}
+
+  - name: Wait for rollout
+    type: shell
+    command: kubectl rollout status deployment/{{ .deployment }} -n {{ .namespace }} --timeout=300s
+
+rollback:
+  - name: Check rollout history
+    type: shell
+    command: kubectl rollout history deployment/{{ .deployment }} -n {{ .namespace }}

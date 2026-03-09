@@ -1,0 +1,17 @@
+slos:
+  - name: api-availability
+    service: api-gateway
+    sli:
+      type: availability
+      good_query: "sum(rate(http_requests_total{status!~'5..'}[5m]))"
+      total_query: "sum(rate(http_requests_total[5m]))"
+    target: 99.9
+    window: 30d
+  - name: api-latency
+    service: api-gateway
+    sli:
+      type: latency
+      good_query: "sum(rate(http_request_duration_seconds_bucket{le='0.5'}[5m]))"
+      total_query: "sum(rate(http_request_duration_seconds_count[5m]))"
+    target: 99.5
+    window: 30d

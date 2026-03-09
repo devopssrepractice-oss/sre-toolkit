@@ -1,0 +1,111 @@
+site_name: SRE Toolkit
+site_description: Production-grade CLI toolkit for Site Reliability Engineers
+site_url: https://devopssrepractice.github.io/sre-toolkit/
+repo_url: https://github.com/devopssrepractice/sre-toolkit
+repo_name: devopssrepractice/sre-toolkit
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Tools:
+      - SLO Calculator: tools/slo-calculator.md
+      - Error Budget Reporter: tools/error-budget.md
+      - Runbook Engine: tools/runbook-engine.md
+      - Incident Commander: tools/incident-commander.md
+      - Toil Tracker: tools/toil-tracker.md
+      - Cloud Quota Checker: tools/cloud-quotas.md
+  - Integrations:
+      - Prometheus: integrations/prometheus.md
+      - Grafana: integrations/grafana.md
+      - Slack: integrations/slack.md
+      - PagerDuty: integrations/pagerduty.md
+  - Guides:
+      - Integration Setup: guides/setup-guide.md
+      - Production Deployment: guides/production-deployment.md
+  - Configuration: configuration.md
+  - Architecture: architecture.md
+  - Troubleshooting: troubleshooting.md
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/devopssrepractice/sre-toolkit
+  generator: false
+
+copyright: Copyright &copy; 2024 DevOps SRE Practice

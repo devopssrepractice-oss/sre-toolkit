@@ -1,0 +1,23 @@
+cloud:
+    aws:
+        region: ap-south-1
+project:
+    name: demo-service
+    team: sanshivashell
+runbook:
+    allow_shell: false
+    definitions_dir: ./runbooks
+slo:
+    definitions_dir: ./slos
+storage:
+    path: ~/.sre-toolkit/data
+    type: file
+toil:
+    categories:
+        - deployment
+        - monitoring
+        - capacity
+        - access-management
+        - incident-response
+        - config-changes
+        - on-call

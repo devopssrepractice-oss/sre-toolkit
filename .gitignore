@@ -1,0 +1,23 @@
+# Binaries
+bin/
+sre-toolkit
+
+# Build artifacts
+dist/
+*.exe
+
+# Go
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local data
+.sre-toolkit/data/

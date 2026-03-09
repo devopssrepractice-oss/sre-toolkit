@@ -1,0 +1,29 @@
+# Example SLO definitions for a microservices platform
+slos:
+  - name: api-availability
+    service: api-gateway
+    sli:
+      type: availability
+      good_query: "sum(rate(http_requests_total{service='api-gateway',status!~'5..'}[5m]))"
+      total_query: "sum(rate(http_requests_total{service='api-gateway'}[5m]))"
+    target: 99.9
+    window: 30d
+
+  - name: api-latency-p99
+    service: api-gateway
+    sli:
+      type: latency
+      good_query: "sum(rate(http_request_duration_seconds_bucket{service='api-gateway',le='0.5'}[5m]))"
+      total_query: "sum(rate(http_request_duration_seconds_count{service='api-gateway'}[5m]))"
+      threshold: 0.5
+    target: 99.0
+    window: 30d
+
+  - name: payment-availability
+    service: payment-service
+    sli:
+      type: availability
+      good_query: "sum(rate(grpc_server_handled_total{service='payment',grpc_code!='Internal'}[5m]))"
+      total_query: "sum(rate(grpc_server_handled_total{service='payment'}[5m]))"
+    target: 99.99
+    window: 30d

@@ -1,0 +1,23 @@
+name: scale-deployment
+description: Scale a Kubernetes deployment up or down
+params:
+  - name: namespace
+    default: production
+  - name: deployment
+    required: true
+  - name: replicas
+    default: "3"
+steps:
+  - name: Current replica count
+    type: shell
+    command: echo "Current replicas for {{ .deployment }} 2"
+  - name: Scale deployment
+    type: shell
+    command: echo "Scaling {{ .deployment }} to {{ .replicas }} replicas"
+  - name: Wait for scale-up
+    type: shell
+    command: echo "All {{ .replicas }} replicas are ready"
+rollback:
+  - name: Revert scale
+    type: shell
+    command: echo "Reverting {{ .deployment }} to original count"

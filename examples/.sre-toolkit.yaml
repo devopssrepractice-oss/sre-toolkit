@@ -1,0 +1,44 @@
+# SRE Toolkit Configuration Example
+# Copy this to .sre-toolkit.yaml in your project root
+
+project:
+  name: my-platform
+  team: platform-engineering
+
+slo:
+  definitions_dir: ./slos
+
+runbook:
+  definitions_dir: ./runbooks
+  allow_shell: false
+
+integrations:
+  prometheus:
+    url: http://prometheus:9090
+    timeout: 30s
+    # token: ${PROMETHEUS_TOKEN}
+  grafana:
+    url: http://grafana:3000
+    token: ${GRAFANA_TOKEN}  # Service account token (API keys are deprecated)
+  slack:
+    webhook_url: ${SLACK_WEBHOOK_URL}
+    default_channel: "#sre-alerts"
+
+cloud:
+  aws:
+    region: us-east-1
+    # profile: default  # AWS named profile (uses standard credential chain)
+
+storage:
+  type: file
+  path: ~/.sre-toolkit/data
+
+toil:
+  categories:
+    - deployment
+    - monitoring
+    - capacity
+    - access-management
+    - incident-response
+    - config-changes
+    - on-call

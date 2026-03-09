@@ -1,0 +1,35 @@
+name: scale-deployment
+description: Scale a Kubernetes deployment with approval gate
+params:
+  - name: namespace
+    default: default
+  - name: deployment
+    required: true
+  - name: replicas
+    required: true
+
+steps:
+  - name: Check current state
+    type: shell
+    command: kubectl get deployment {{ .deployment }} -n {{ .namespace }} -o wide
+
+  - name: Approve scaling
+    type: manual
+    message: "Scale {{ .deployment }} to {{ .replicas }} replicas in {{ .namespace }}?"
+
+  - name: Scale deployment
+    type: shell
+    command: kubectl scale deployment/{{ .deployment }} --replicas={{ .replicas }} -n {{ .namespace }}
+
+  - name: Verify scaling
+    type: shell
+    command: kubectl rollout status deployment/{{ .deployment }} -n {{ .namespace }} --timeout=120s
+
+  - name: Confirm pod count
+    type: shell
+    command: kubectl get pods -l app={{ .deployment }} -n {{ .namespace }}
+
+rollback:
+  - name: Revert scaling
+    type: manual
+    message: "Enter previous replica count and run: kubectl scale deployment/{{ .deployment }} --replicas=<count> -n {{ .namespace }}"

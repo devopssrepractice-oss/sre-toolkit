@@ -1,0 +1,9 @@
+slos:
+  - name: payment-success-rate
+    service: payment-service
+    sli:
+      type: availability
+      good_query: "sum(rate(payment_requests_total{status='success'}[5m]))"
+      total_query: "sum(rate(payment_requests_total[5m]))"
+    target: 99.95
+    window: 30d
