@@ -379,13 +379,15 @@ func runPostmortem(c *cobra.Command, args []string) error {
 	return nil
 }
 
-func getStore() (*storage.FileStore, error) {
+func getStore() (storage.Store, error) {
+	storeType := viper.GetString("storage.type")
 	storagePath := viper.GetString("storage.path")
 	if storagePath == "" {
 		storagePath = "~/.sre-toolkit/data"
 	}
+	dsn := viper.GetString("storage.postgres.dsn")
 
-	return storage.NewFileStore(storagePath)
+	return storage.NewStore(storeType, storagePath, dsn)
 }
 
 // getAuditLogger returns an audit logger, or nil if unavailable.

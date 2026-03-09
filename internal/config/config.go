@@ -11,13 +11,15 @@ import (
 
 // Config represents the full SRE Toolkit configuration.
 type Config struct {
-	Project      ProjectConfig      `mapstructure:"project"`
-	SLO          SLOConfig          `mapstructure:"slo"`
-	Runbook      RunbookConfig      `mapstructure:"runbook"`
-	Integrations IntegrationsConfig `mapstructure:"integrations"`
-	Cloud        CloudConfig        `mapstructure:"cloud"`
-	Storage      StorageConfig      `mapstructure:"storage"`
-	Toil         ToilConfig         `mapstructure:"toil"`
+	Project       ProjectConfig       `mapstructure:"project"`
+	SLO           SLOConfig           `mapstructure:"slo"`
+	Runbook       RunbookConfig       `mapstructure:"runbook"`
+	Integrations  IntegrationsConfig  `mapstructure:"integrations"`
+	Cloud         CloudConfig         `mapstructure:"cloud"`
+	Storage       StorageConfig       `mapstructure:"storage"`
+	Toil          ToilConfig          `mapstructure:"toil"`
+	Notifications NotificationsConfig `mapstructure:"notifications"`
+	RBAC          RBACConfig          `mapstructure:"rbac"`
 }
 
 type ProjectConfig struct {
@@ -61,7 +63,10 @@ type SlackConfig struct {
 }
 
 type CloudConfig struct {
-	AWS AWSConfig `mapstructure:"aws"`
+	AWS        AWSConfig        `mapstructure:"aws"`
+	Azure      AzureConfig      `mapstructure:"azure"`
+	GCP        GCPConfig        `mapstructure:"gcp"`
+	Kubernetes KubernetesConfig `mapstructure:"kubernetes"`
 }
 
 type AWSConfig struct {
@@ -69,9 +74,52 @@ type AWSConfig struct {
 	Profile string `mapstructure:"profile"`
 }
 
+type AzureConfig struct {
+	SubscriptionID string `mapstructure:"subscription_id"`
+	TenantID       string `mapstructure:"tenant_id"`
+}
+
+type GCPConfig struct {
+	Project string `mapstructure:"project"`
+	Region  string `mapstructure:"region"`
+}
+
+type KubernetesConfig struct {
+	Kubeconfig string `mapstructure:"kubeconfig"`
+	Context    string `mapstructure:"context"`
+}
+
 type StorageConfig struct {
-	Type string `mapstructure:"type"`
-	Path string `mapstructure:"path"`
+	Type     string         `mapstructure:"type"`
+	Path     string         `mapstructure:"path"`
+	Postgres PostgresConfig `mapstructure:"postgres"`
+}
+
+type PostgresConfig struct {
+	DSN            string `mapstructure:"dsn"`
+	MaxConnections int    `mapstructure:"max_connections"`
+}
+
+type NotificationsConfig struct {
+	Webhooks []WebhookConfig `mapstructure:"webhooks"`
+}
+
+type WebhookConfig struct {
+	Name    string            `mapstructure:"name"`
+	URL     string            `mapstructure:"url"`
+	Headers map[string]string `mapstructure:"headers"`
+	Events  []string          `mapstructure:"events"`
+}
+
+type RBACConfig struct {
+	Enabled    bool         `mapstructure:"enabled"`
+	PolicyFile string       `mapstructure:"policy_file"`
+	Roles      []RoleConfig `mapstructure:"roles"`
+}
+
+type RoleConfig struct {
+	Name        string   `mapstructure:"name"`
+	Permissions []string `mapstructure:"permissions"`
 }
 
 type ToilConfig struct {

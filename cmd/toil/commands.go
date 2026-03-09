@@ -264,12 +264,14 @@ func runCategories(c *cobra.Command, args []string) error {
 }
 
 func getTracker() (*toilPkg.Tracker, error) {
+	storeType := viper.GetString("storage.type")
 	storagePath := viper.GetString("storage.path")
 	if storagePath == "" {
 		storagePath = "~/.sre-toolkit/data"
 	}
+	dsn := viper.GetString("storage.postgres.dsn")
 
-	store, err := storage.NewFileStore(storagePath)
+	store, err := storage.NewStore(storeType, storagePath, dsn)
 	if err != nil {
 		return nil, fmt.Errorf("initializing storage: %w", err)
 	}

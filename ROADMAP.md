@@ -78,22 +78,29 @@ This document outlines planned features and improvements for the SRE Toolkit.
 
 ---
 
-## v0.4.0 — Enterprise Features
+## v0.4.0 — Enterprise Features (Released)
 
-⚪ **Database backends** — PostgreSQL and DynamoDB storage for multi-user teams
-⚪ **RBAC** — Role-based permissions for runbook execution
-⚪ **Webhook delivery** — Send alerts to arbitrary HTTP endpoints
-⚪ **Custom alert templates** — User-defined Slack/PagerDuty message formats
-⚪ **OpsGenie integration** — Alternative on-call and alerting integration
+🟢 **PostgreSQL storage backend** — `storage.type: postgres` with pgx/v5, auto-migration, connection pooling
+🟢 **Storage factory pattern** — `NewStore()` dispatches to FileStore or PostgresStore based on config
+🟢 **RBAC engine** — Role-based access control with admin/operator/viewer roles, wildcard permissions
+🟢 **RBAC CLI integration** — `--actor` flag, permission checks on commands
+🟢 **Webhook delivery** — Generic HTTPS webhook notifier with configurable headers and event filters
+🟢 **Notification dispatcher** — Fan-out events to multiple notifiers (Slack, PagerDuty, webhooks)
+🟢 **Notification templates** — Formatted incident/budget alert messages with severity colors and emoji
+🟢 **Extended configuration** — PostgresConfig, NotificationsConfig, RBACConfig, multi-cloud CloudConfig
 
 ---
 
-## v0.5.0 — Multi-Cloud
+## v0.5.0 — Multi-Cloud (Released)
 
-🔴 **Azure quota checking** — ARM API for Azure service limits
-🔴 **GCP quota checking** — Google Cloud quota monitoring
-🔴 **Kubernetes resource quotas** — Cluster-level quota monitoring
-🔴 **Terraform state analysis** — Drift detection for IaC-managed resources
+🟢 **Cloud provider interface** — Generic `Provider` with `CheckQuotas()`, `CheckService()`, `ListServices()`
+🟢 **Provider factory** — `NewProvider("aws"|"azure"|"gcp"|"kubernetes", cfg)` creates the right backend
+🟢 **Azure quota checking** — ARM API for compute and network usage/limits
+🟢 **GCP quota checking** — Compute Engine regional quota monitoring
+🟢 **Kubernetes resource quotas** — Cluster-wide ResourceQuota monitoring via kubectl
+🟢 **Terraform state analysis** — `terraform summary`, `terraform list`, `terraform find` commands
+🟢 **Terraform local backend** — Parse `.tfstate` files, extract resources by provider/module
+🟢 **AWS adapter** — Wraps existing AWS client to implement unified Provider interface
 
 ---
 

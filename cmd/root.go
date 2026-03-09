@@ -21,6 +21,7 @@ var (
 	outputFmt  string
 	verbose    bool
 	logFormat  string
+	actor      string
 )
 
 var rootCmd = &cobra.Command{
@@ -34,7 +35,8 @@ var rootCmd = &cobra.Command{
 ` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  runbook") + `   — Automated runbook execution with approval gates
 ` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  incident") + `  — Structured incident management workflow
 ` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  toil") + `      — Measure and reduce operational toil
-` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  cloud") + `     — AWS FinOps: resource quotas, usage, and cost insights
+` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  cloud") + `     — Multi-cloud FinOps: AWS, Azure, GCP, Kubernetes quotas
+` + lipgloss.NewStyle().Foreground(lipgloss.Color("#06B6D4")).Render("  terraform") + ` — Terraform state analysis and resource inventory
 
 ` + lipgloss.NewStyle().Foreground(lipgloss.Color("#9CA3AF")).Render("Get started:") + `
   sre-toolkit init                              Initialize a new project
@@ -54,6 +56,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&outputFmt, "output", "o", "table", "output format: table, json, yaml")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "verbose output")
 	rootCmd.PersistentFlags().StringVar(&logFormat, "log-format", "text", "log format: text, json")
+	rootCmd.PersistentFlags().StringVar(&actor, "actor", "", "actor identity for RBAC (overrides SRE_TOOLKIT_ACTOR env)")
 
 	// Register sub-commands
 	rootCmd.AddCommand(slo.Cmd)
@@ -65,6 +68,7 @@ func init() {
 	rootCmd.AddCommand(integrationsCmd)
 	rootCmd.AddCommand(oncallCmd)
 	rootCmd.AddCommand(metricsCmd)
+	rootCmd.AddCommand(terraformCmd)
 }
 
 func initConfig() {

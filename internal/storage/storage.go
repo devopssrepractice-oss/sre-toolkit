@@ -1,5 +1,7 @@
 package storage
 
+import "fmt"
+
 // Store defines the interface for persisting toolkit data.
 type Store interface {
 	// Save persists data under the given collection and key.
@@ -13,4 +15,17 @@ type Store interface {
 
 	// Delete removes data by collection and key.
 	Delete(collection, key string) error
+}
+
+// NewStore creates a Store based on the given type and configuration.
+// Supported types: "file" (default), "postgres".
+func NewStore(storeType, path, dsn string) (Store, error) {
+	switch storeType {
+	case "", "file":
+		return NewFileStore(path)
+	case "postgres":
+		return NewPostgresStore(dsn)
+	default:
+		return nil, fmt.Errorf("unsupported storage type: %q (supported: file, postgres)", storeType)
+	}
 }
