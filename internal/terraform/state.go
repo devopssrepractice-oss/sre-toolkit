@@ -185,13 +185,13 @@ func (m *StateManager) parseLocalState() (*StateSummary, error) {
 }
 
 // extractProvider simplifies a Terraform provider string.
-// e.g., "registry.terraform.io/hashicorp/aws" -> "aws"
+// e.g., "provider[\"registry.terraform.io/hashicorp/aws\"]" -> "aws"
 func extractProvider(p string) string {
 	parts := strings.Split(p, "/")
 	if len(parts) > 0 {
 		last := parts[len(parts)-1]
-		// Remove surrounding quotes if present
-		return strings.Trim(last, `"`)
+		// Remove surrounding quotes, brackets if present
+		return strings.Trim(last, `"']`)
 	}
 	return p
 }

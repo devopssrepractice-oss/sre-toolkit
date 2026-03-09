@@ -106,6 +106,8 @@ func TestExtractProvider(t *testing.T) {
 	}{
 		{"registry.terraform.io/hashicorp/aws", "aws"},
 		{`"registry.terraform.io/hashicorp/google"`, "google"},
+		{`provider["registry.terraform.io/hashicorp/aws"]`, "aws"},
+		{`provider["registry.terraform.io/hashicorp/google"]`, "google"},
 		{"aws", "aws"},
 	}
 

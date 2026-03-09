@@ -7,6 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-03-09
+
+### Fixed
+- **Terraform provider parsing** — `extractProvider()` now correctly strips `]` from provider strings like `provider["registry.terraform.io/hashicorp/aws"]`
+- **GoReleaser CI** — Upgraded `goreleaser-action` v5 → v6 for goreleaser v2 config compatibility
+- **Docker CI permissions** — Added `contents: read` to docker job; set default workflow permissions to write for GHCR push
+- **Dependency security** — Upgraded `golang.org/x/net` v0.38.0 → v0.51.0 (fixes GO-2026-4441, GO-2026-4440)
+
+## [0.5.0] — 2026-03-09
+
+### Added
+
+#### Multi-Cloud Provider Framework
+- **Unified Provider interface** — `Name()`, `CheckQuotas()`, `CheckService()`, `ListServices()` for all cloud providers
+- **Provider factory** — `NewProvider("aws"|"azure"|"gcp"|"kubernetes", cfg)` with automatic dispatch
+- **Azure adapter** — ARM API integration for compute/network resource quotas (8 services)
+- **GCP adapter** — Compute Engine regional quota API integration (8 services)
+- **Kubernetes adapter** — ResourceQuota parsing via kubectl with unit conversion (Ki/Mi/Gi/Ti)
+- **AWS adapter** — Wraps existing AWS client into unified Provider interface
+
+#### Terraform State Analysis
+- **`terraform summary`** — Parse and display state file overview (resource count, provider distribution)
+- **`terraform list`** — List all managed resources with `--type` filter
+- **`terraform find <pattern>`** — Search resources by address pattern
+- **S3 backend support** — Stub with guidance to use `terraform state pull` for remote states
+- **JSON/YAML/table output** — All terraform commands support `--output` flag
+
+## [0.4.0] — 2026-03-09
+
+### Added
+
+#### Enterprise Storage
+- **PostgreSQL backend** — pgx/v5 with connection pooling, auto-migration (`kv_store` table), JSONB storage
+- **Storage factory** — `NewStore(type, path, dsn)` dispatches to FileStore or PostgresStore
+- **Extended config** — `PostgresConfig` with DSN, max connections
+
+#### RBAC Engine
+- **Permission-based access control** — 20 permission constants across 7 resource types
+- **3 built-in roles** — admin (full access), operator (operational tasks), viewer (read-only)
+- **Wildcard permissions** — `incident:*` grants all incident sub-permissions
+- **CLI integration** — `--actor` flag and `SRE_TOOLKIT_ACTOR` env var
+
+#### Webhook Notifications
+- **Webhook notifier** — HTTPS-only delivery with custom headers and event filtering
+- **Notification dispatcher** — Fan-out to multiple notifiers with best-effort delivery
+- **Message templates** — Incident created/updated/resolved and budget alert formatters with severity colors
+
+#### Multi-Cloud Config
+- **Azure config** — Subscription ID, Tenant ID
+- **GCP config** — Project, Region
+- **Kubernetes config** — Kubeconfig path, Context
+
 ## [0.3.0] — 2026-03-09
 
 ### Added
