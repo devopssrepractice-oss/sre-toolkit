@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-03-11
+
+### Fixed
+- **Config audit** — `config audit` now performs real YAML validation against the config file instead of silently accepting malformed input
+- **Strict structure checks** — Detects unknown top-level keys, scalar values where maps are expected, and type mismatches via `mapstructure.ErrorUnused`
+- **Storage type validation** — Rejects invalid `storage.type` values; enforces `postgres.dsn` when storage is postgres
+
 ## [0.6.1] — 2026-03-10
 
 ### Fixed
