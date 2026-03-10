@@ -59,14 +59,23 @@ func runConfigAudit(cmd *cobra.Command, args []string) error {
 		passed = append(passed, "No config file found (using defaults)")
 	}
 
-	// 2. Load and validate config
+	// 2. Strict structural validation (unknown keys, type mismatches)
+	structProblems := config.ValidateStructure()
+	for _, p := range structProblems {
+		warnings = append(warnings, p)
+	}
+	if len(structProblems) == 0 {
+		passed = append(passed, "Config structure valid")
+	}
+
+	// 3. Load and validate config values
 	cfg, err := config.Load()
 	if err != nil {
 		warnings = append(warnings, fmt.Sprintf("Config validation failed: %v", err))
 	} else {
-		passed = append(passed, "Config structure valid")
+		passed = append(passed, "Config values valid")
 
-		// 3. Check for plaintext secrets
+		// 4. Check for plaintext secrets
 		if t := cfg.Integrations.Prometheus.Token; t != "" && !strings.HasPrefix(t, "${") {
 			warnings = append(warnings, "Prometheus token appears to be a plaintext value (use ${ENV_VAR} reference)")
 		}
@@ -83,7 +92,7 @@ func runConfigAudit(cmd *cobra.Command, args []string) error {
 			warnings = append(warnings, "Slack webhook URL is stored as plaintext (consider ${SLACK_WEBHOOK_URL} reference)")
 		}
 
-		// 4. Check URL schemes
+		// 5. Check URL schemes
 		if u := cfg.Integrations.Prometheus.URL; u != "" && !strings.HasPrefix(u, "${") && !strings.HasPrefix(u, "https://") {
 			warnings = append(warnings, fmt.Sprintf("Prometheus URL uses non-HTTPS scheme: %s", u))
 		} else if u != "" {

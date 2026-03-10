@@ -3,10 +3,13 @@ package config
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/mitchellh/mapstructure"
 	"github.com/spf13/viper"
+	"gopkg.in/yaml.v3"
 )
 
 // Config represents the full SRE Toolkit configuration.
@@ -162,6 +165,98 @@ func Load() (*Config, error) {
 	}
 
 	return &cfg, nil
+}
+
+// knownTopLevelKeys lists every key accepted at the top level of the config.
+var knownTopLevelKeys = map[string]bool{
+	"project": true, "slo": true, "runbook": true,
+	"integrations": true, "cloud": true, "storage": true,
+	"toil": true, "notifications": true, "rbac": true,
+}
+
+// validStorageTypes lists accepted storage backends.
+var validStorageTypes = map[string]bool{
+	"file": true, "postgres": true,
+}
+
+// ValidateStructure performs strict structural validation of the config.
+// It returns a list of problems found (YAML errors, unknown keys, type mismatches, etc.).
+func ValidateStructure() []string {
+	var problems []string
+
+	// 0. Validate raw YAML file is parseable and has correct structure
+	cfgFile := viper.ConfigFileUsed()
+	if cfgFile != "" {
+		data, err := os.ReadFile(cfgFile) // #nosec G304 — path from viper, user's own config
+		if err != nil {
+			problems = append(problems, fmt.Sprintf("cannot read config file: %v", err))
+			return problems
+		}
+
+		var rawYAML map[string]interface{}
+		if err := yaml.Unmarshal(data, &rawYAML); err != nil {
+			problems = append(problems, fmt.Sprintf("invalid YAML syntax: %v", err))
+			return problems
+		}
+
+		// Check for unknown top-level keys in the raw file
+		for key := range rawYAML {
+			if !knownTopLevelKeys[key] {
+				problems = append(problems, fmt.Sprintf("unknown config key %q", key))
+			}
+		}
+
+		// Check that top-level values are maps (not scalars like "cloud:garbage")
+		for key, val := range rawYAML {
+			if !knownTopLevelKeys[key] {
+				continue
+			}
+			if val != nil {
+				if _, ok := val.(map[string]interface{}); !ok {
+					// toil.categories is a map with a list inside, still a map at top level
+					problems = append(problems, fmt.Sprintf("config key %q should be a section (mapping), got a scalar value", key))
+				}
+			}
+		}
+	}
+
+	// 1. Check for unknown top-level keys in viper's merged settings
+	allSettings := viper.AllSettings()
+	for key := range allSettings {
+		if !knownTopLevelKeys[key] {
+			problems = append(problems, fmt.Sprintf("unknown config key %q (in merged settings)", key))
+		}
+	}
+
+	// 2. Strict unmarshal — catches type mismatches (e.g., string where map expected)
+	var cfg Config
+	decoder, err := mapstructure.NewDecoder(&mapstructure.DecoderConfig{
+		ErrorUnused: true,
+		Result:      &cfg,
+		TagName:     "mapstructure",
+		DecodeHook: mapstructure.ComposeDecodeHookFunc(
+			mapstructure.StringToTimeDurationHookFunc(),
+			mapstructure.StringToSliceHookFunc(","),
+		),
+	})
+	if err == nil {
+		if err := decoder.Decode(allSettings); err != nil {
+			problems = append(problems, fmt.Sprintf("config structure error: %v", err))
+		}
+	}
+
+	// 3. Validate storage type is a known value
+	storageType := viper.GetString("storage.type")
+	if storageType != "" && !validStorageTypes[storageType] {
+		problems = append(problems, fmt.Sprintf("invalid storage.type %q (must be file or postgres)", storageType))
+	}
+
+	// 4. Validate Postgres DSN is set when storage type is postgres
+	if storageType == "postgres" && viper.GetString("storage.postgres.dsn") == "" {
+		problems = append(problems, "storage.type is postgres but storage.postgres.dsn is empty")
+	}
+
+	return problems
 }
 
 // Validate checks configuration values for security issues.
