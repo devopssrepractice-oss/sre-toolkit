@@ -227,7 +227,11 @@ func TopBanner(version string) string {
 	b.WriteString("  " + promptStyle.Render(">_") + " " + urlStyle.Render("https://sanshivashell.app"))
 	b.WriteString(dimStyle.Render("  ·  "))
 	b.WriteString(tagStyle.Render("SRE Toolkit"))
-	b.WriteString(dimStyle.Render(" v"+version))
+	if strings.HasPrefix(version, "v") {
+		b.WriteString(dimStyle.Render(" "+version))
+	} else {
+		b.WriteString(dimStyle.Render(" v"+version))
+	}
 	b.WriteString(dimStyle.Render("  ·  Open Source Reliability Tools") + "\n")
 
 	return b.String()
