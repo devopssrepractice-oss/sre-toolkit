@@ -14,7 +14,7 @@ The SRE Toolkit team takes security seriously. If you discover a security vulner
 
 **DO NOT** open a public issue for security vulnerabilities.
 
-1. **Email:** Send a detailed report to **security@devopssrepractice.dev**
+1. **Email:** Send a detailed report to **security@sre-toolkit.dev**
 2. **Subject:** `[SECURITY] SRE Toolkit — Brief description`
 3. **Include:**
    - Description of the vulnerability

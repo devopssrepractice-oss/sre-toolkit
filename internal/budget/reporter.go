@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/devopssrepractice/sre-toolkit/internal/slo"
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/slo"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 )
 
 // Reporter generates error budget reports.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 )
 
 // Enforcer evaluates RBAC policies against actor roles.

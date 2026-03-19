@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/devopssrepractice/sre-toolkit/internal/cli"
-	"github.com/devopssrepractice/sre-toolkit/internal/integrations/pagerduty"
-	"github.com/devopssrepractice/sre-toolkit/internal/tui"
-	"github.com/devopssrepractice/sre-toolkit/pkg/output"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/cli"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/integrations/pagerduty"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

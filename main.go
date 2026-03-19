@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/devopssrepractice/sre-toolkit/cmd"
+	"github.com/devopssrepractice-oss/sre-toolkit/cmd"
 )
 
 func main() {

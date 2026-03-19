@@ -1,8 +1,8 @@
 site_name: SRE Toolkit
 site_description: Production-grade CLI toolkit for Site Reliability Engineers
-site_url: https://devopssrepractice.github.io/sre-toolkit/
-repo_url: https://github.com/devopssrepractice/sre-toolkit
-repo_name: devopssrepractice/sre-toolkit
+site_url: https://devopssrepractice-oss.github.io/sre-toolkit/
+repo_url: https://github.com/devopssrepractice-oss/sre-toolkit
+repo_name: devopssrepractice-oss/sre-toolkit
 edit_uri: edit/main/docs/
 
 theme:
@@ -105,7 +105,7 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/devopssrepractice/sre-toolkit
+      link: https://github.com/devopssrepractice-oss/sre-toolkit
   generator: false
 
-copyright: Copyright &copy; 2024 DevOps SRE Practice
+copyright: Copyright &copy; 2024-2026 SRE Toolkit Contributors

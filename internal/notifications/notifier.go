@@ -1,6 +1,6 @@
 package notifications
 
-import "github.com/devopssrepractice/sre-toolkit/pkg/models"
+import "github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 
 // EventType identifies the kind of notification event.
 type EventType string

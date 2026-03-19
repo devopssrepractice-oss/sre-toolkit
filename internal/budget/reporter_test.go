@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 )
 
 func TestGenerateReport(t *testing.T) {

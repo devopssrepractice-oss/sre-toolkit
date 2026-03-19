@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/devopssrepractice/sre-toolkit/internal/cli"
-	budgetPkg "github.com/devopssrepractice/sre-toolkit/internal/budget"
-	sloCalc "github.com/devopssrepractice/sre-toolkit/internal/slo"
-	"github.com/devopssrepractice/sre-toolkit/internal/tui"
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
-	"github.com/devopssrepractice/sre-toolkit/pkg/output"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/cli"
+	budgetPkg "github.com/devopssrepractice-oss/sre-toolkit/internal/budget"
+	sloCalc "github.com/devopssrepractice-oss/sre-toolkit/internal/slo"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

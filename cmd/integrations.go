@@ -7,9 +7,9 @@ import (
 
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
-	"github.com/devopssrepractice/sre-toolkit/internal/integrations/grafana"
-	"github.com/devopssrepractice/sre-toolkit/internal/integrations/prometheus"
-	"github.com/devopssrepractice/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/integrations/grafana"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/integrations/prometheus"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/tui"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

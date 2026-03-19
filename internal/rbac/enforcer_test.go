@@ -3,7 +3,7 @@ package rbac
 import (
 	"testing"
 
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 )
 
 func TestEnforcer_Disabled(t *testing.T) {

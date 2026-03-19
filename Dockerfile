@@ -14,7 +14,7 @@ ARG GIT_COMMIT=unknown
 ARG BUILD_DATE=unknown
 
 RUN CGO_ENABLED=0 go build \
-    -ldflags "-s -w -X github.com/devopssrepractice/sre-toolkit/cmd.Version=${VERSION} -X github.com/devopssrepractice/sre-toolkit/cmd.GitCommit=${GIT_COMMIT} -X github.com/devopssrepractice/sre-toolkit/cmd.BuildDate=${BUILD_DATE}" \
+    -ldflags "-s -w -X github.com/devopssrepractice-oss/sre-toolkit/cmd.Version=${VERSION} -X github.com/devopssrepractice-oss/sre-toolkit/cmd.GitCommit=${GIT_COMMIT} -X github.com/devopssrepractice-oss/sre-toolkit/cmd.BuildDate=${BUILD_DATE}" \
     -o sre-toolkit .
 
 # Runtime

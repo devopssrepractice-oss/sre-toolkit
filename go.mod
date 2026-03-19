@@ -1,4 +1,4 @@
-module github.com/devopssrepractice/sre-toolkit
+module github.com/devopssrepractice-oss/sre-toolkit
 
 go 1.25.8
 

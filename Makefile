@@ -4,7 +4,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 APP_NAME    := sre-toolkit
-MODULE      := github.com/devopssrepractice/sre-toolkit
+MODULE      := github.com/devopssrepractice-oss/sre-toolkit
 VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
 GIT_COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_DATE  ?= $(shell date -u +"%Y-%m-%dT%H:%M:%SZ")

@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/devopssrepractice/sre-toolkit/internal/cli"
-	awscloud "github.com/devopssrepractice/sre-toolkit/internal/cloud/aws"
-	"github.com/devopssrepractice/sre-toolkit/internal/tui"
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
-	"github.com/devopssrepractice/sre-toolkit/pkg/output"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/cli"
+	awscloud "github.com/devopssrepractice-oss/sre-toolkit/internal/cloud/aws"
+	"github.com/devopssrepractice-oss/sre-toolkit/internal/tui"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/output"
 	"github.com/spf13/cobra"
 )
 

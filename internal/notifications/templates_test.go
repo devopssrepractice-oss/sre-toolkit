@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/devopssrepractice/sre-toolkit/pkg/models"
+	"github.com/devopssrepractice-oss/sre-toolkit/pkg/models"
 )
 
 func testIncident() *models.Incident {
